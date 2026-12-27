@@ -133,6 +133,7 @@ from collections import defaultdict
 from sympy.core.relational import (Ge, Gt, Le, Lt)
 from sympy.core import Symbol, Tuple, Dummy
 from sympy.core.basic import Basic
+from sympy.core.symbol import Str
 from sympy.core.expr import Expr
 from sympy.core.numbers import Float, Integer, oo
 from sympy.core.sympify import _sympify, sympify, SympifyError
@@ -900,9 +901,18 @@ class String(Token):
 
     @classmethod
     def _construct_text(cls, text):
+        if isinstance(text, Str):  # from ``expr.func(*expr.args)``
+            text = text.name
         if not isinstance(text, str):
             raise TypeError("Argument text is not a string type.")
         return text
+
+    @property
+    def args(self):
+        # ``text`` is a Python str, not a Basic, so it is kept out of ``_args``.
+        # The SymPy string atom ``Str`` is exposed instead, which keeps ``args``
+        # Basic and makes ``expr.func(*expr.args) == expr`` hold.
+        return (Str(self.text),)
 
     def _sympystr(self, printer, *args, **kwargs):
         return self.text
