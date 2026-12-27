@@ -1625,9 +1625,13 @@ class Rational(Number):
             q = 1
             gcd = 1
 
+        # accumulate the denominator separately: q may not be an int yet
+        # (e.g. a str), so it must not be multiplied before conversion
+        denom = 1
+
         if not isinstance(p, SYMPY_INTS):
             p = Rational(p)
-            q *= p.q
+            denom *= p.q
             p = p.p
         else:
             p = int(p)
@@ -1635,9 +1639,10 @@ class Rational(Number):
         if not isinstance(q, SYMPY_INTS):
             q = Rational(q)
             p *= q.q
-            q = q.p
+            denom *= q.p
         else:
-            q = int(q)
+            denom *= int(q)
+        q = denom
 
         # p and q are now ints
         if q == 0:
