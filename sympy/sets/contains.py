@@ -45,4 +45,11 @@ class Contains(BooleanFunction):
             isinstance(i, (Eq, Ne))])
 
     def as_set(self):
-        raise NotImplementedError()
+        x, s = self.args
+        # only the univariate case, Contains(x, s) with s free of
+        # symbols, can be rewritten as the Set s
+        if x.is_Symbol and not s.free_symbols:
+            return s
+        raise NotImplementedError(
+            "as_set is only implemented for Contains(x, s) where x is "
+            "a Symbol and s has no free symbols")
