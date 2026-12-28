@@ -252,6 +252,19 @@ def test_codegen_ast_nodes():
     assert pycode(none) == 'None'
 
 
+def test_Min_Max():
+    from sympy.functions.elementary.miscellaneous import Max, Min
+    prntr = PythonCodePrinter()
+    assert prntr.doprint(Min(x, y)) == 'min(x, y)'
+    assert prntr.doprint(Max(x, y)) == 'max(x, y)'
+    assert prntr.doprint(Min(x, y, z)) == 'min(x, y, z)'
+    assert prntr.doprint(Max(x, y, z)) == 'max(x, y, z)'
+    assert pycode(Min(x, 2)) == 'min(2, x)'
+    assert pycode(Max(x, 2)) == 'max(2, x)'
+    assert pycode(Max(x**2, x + 1)) == 'max(x**2, x + 1)'
+    assert pycode(Min(x, Max(y, 1))) == 'min(x, max(1, y))'
+
+
 def test_issue_14283():
     prntr = PythonCodePrinter()
 
