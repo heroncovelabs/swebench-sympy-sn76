@@ -107,3 +107,42 @@ def test_check_homomorphism():
     b = Permutation(1,3)
     G = PermutationGroup([a, b])
     raises(ValueError, lambda: homomorphism(G, G, [a], [a]))
+
+
+def test_check_homomorphism_permutation_group_inverse_generators():
+    # https://github.com/sympy/sympy/issues/24442
+    # Relators of the presentation contain inverses of generators
+    D3 = DihedralGroup(3)
+    T = homomorphism(D3, D3, D3.generators, D3.generators)
+    assert T.is_isomorphism()
+    for g in D3.elements:
+        assert T(g) == g
+
+    # Swapping the images of the generators is not a homomorphism
+    r, s = D3.generators
+    raises(ValueError, lambda: homomorphism(D3, D3, [r, s], [s, r]))
+
+    # Inner automorphism given by conjugation
+    T = homomorphism(D3, D3, [r, s], [s*r*s**-1, s])
+    assert T.is_isomorphism()
+    assert T(r) == r**-1
+
+    # Trivial homomorphism and a homomorphism onto a quotient
+    T = homomorphism(D3, D3, D3.generators)
+    assert T.is_trivial()
+    C2 = CyclicGroup(2)
+    T = homomorphism(D3, C2, [r, s], [C2.identity, C2.generators[0]])
+    assert T.kernel().order() == 3
+    raises(ValueError,
+        lambda: homomorphism(D3, C2, [r, s], [C2.generators[0], C2.identity]))
+
+    D4 = DihedralGroup(4)
+    T = homomorphism(D4, D4, D4.generators, D4.generators)
+    assert T.is_isomorphism()
+
+    # FpGroup domain with inverse generators in the relators
+    F, a, b = free_group("a, b")
+    G = FpGroup(F, [a**3, b**2, a*b*a*b**-1])
+    T = homomorphism(G, D3, [a, b], [r, s])
+    assert T.is_isomorphism()
+    raises(ValueError, lambda: homomorphism(G, D3, [a, b], [s, r]))
