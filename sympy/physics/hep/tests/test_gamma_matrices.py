@@ -262,6 +262,43 @@ def test_kahane_simplify1():
     assert r.equals(-2*G(sigma)*G(rho)*G(nu))
 
 
+def test_kahane_leading_gamma_matrix_order():
+    mu, nu, rho, sigma, alpha, beta = tensor_indices(
+        "mu, nu, rho, sigma, alpha, beta", LorentzIndex)
+
+    # Uncontracted matrices after the contraction:
+    t = G(mu)*G(-mu)*G(rho)*G(sigma)
+    r = kahane_simplify(t)
+    assert r.equals(4*G(rho)*G(sigma))
+
+    # Leading uncontracted matrices must keep their order:
+    t = G(rho)*G(sigma)*G(mu)*G(-mu)
+    r = kahane_simplify(t)
+    assert r.equals(4*G(rho)*G(sigma))
+
+    t = G(rho)*G(mu)*G(-mu)
+    r = kahane_simplify(t)
+    assert r.equals(4*G(rho))
+
+    t = G(rho)*G(sigma)*G(nu)*G(mu)*G(-mu)
+    r = kahane_simplify(t)
+    assert r.equals(4*G(rho)*G(sigma)*G(nu))
+
+    # Leading matrices followed by a non-trivial contraction:
+    t = G(rho)*G(sigma)*G(mu)*G(nu)*G(-mu)
+    r = kahane_simplify(t)
+    assert r.equals(-2*G(rho)*G(sigma)*G(nu))
+
+    t = G(rho)*G(sigma)*G(mu)*G(nu)*G(alpha)*G(beta)*G(-mu)
+    r = kahane_simplify(t)
+    assert r.equals(-2*G(rho)*G(sigma)*G(beta)*G(alpha)*G(nu))
+
+    # Leading and trailing uncontracted matrices:
+    t = G(rho)*G(sigma)*G(mu)*G(-mu)*G(nu)*G(alpha)
+    r = kahane_simplify(t)
+    assert r.equals(4*G(rho)*G(sigma)*G(nu)*G(alpha))
+
+
 def test_gamma_matrix_class():
     i, j, k = tensor_indices('i,j,k', LorentzIndex)
 
