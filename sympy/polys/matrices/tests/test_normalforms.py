@@ -62,7 +62,29 @@ def test_hermite_normal():
     assert hermite_normal_form(m) == hnf
 
     m = DM([[2, 7], [0, 0], [0, 0]], ZZ)
+    hnf = DM([[1], [0], [0]], ZZ)
+    assert hermite_normal_form(m) == hnf
+
+    # Rows of zeros at the bottom must not prevent pivots being found in the
+    # rows above them (issue 23410).
+    m = DM([[1, 0], [0, 0], [0, 0]], ZZ)
+    hnf = DM([[1], [0], [0]], ZZ)
+    assert hermite_normal_form(m) == hnf
+
+    m = DM([[0, 0], [0, 0], [0, 0]], ZZ)
     hnf = DM([[], [], []], ZZ)
+    assert hermite_normal_form(m) == hnf
+
+    m = DM([[12, 8, 5], [1, 0, 0]], ZZ)
+    hnf = DM([[1, 0], [0, 1]], ZZ)
+    assert hermite_normal_form(m) == hnf
+
+    m = DM([[12, 1], [8, 0], [5, 0]], ZZ)
+    hnf = DM([[1, 0], [0, 8], [0, 5]], ZZ)
+    assert hermite_normal_form(m) == hnf
+
+    m = DM([[1, 0], [0, 0], [0, 2], [0, 0]], ZZ)
+    hnf = DM([[1, 0], [0, 0], [0, 2], [0, 0]], ZZ)
     assert hermite_normal_form(m) == hnf
 
     m = DM([[-2, 1], [0, 1]], ZZ)

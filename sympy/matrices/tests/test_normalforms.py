@@ -77,5 +77,24 @@ def test_hermite_normal():
     assert hermite_normal_form(m) == hnf
 
     m = Matrix([[2, 7], [0, 0], [0, 0]])
+    hnf = Matrix([[1], [0], [0]])
+    assert hermite_normal_form(m) == hnf
+
+    m = Matrix([[0, 0], [0, 0], [0, 0]])
     hnf = Matrix(3, 0, [])
     assert hermite_normal_form(m) == hnf
+
+    # Issue 23410: a full-rank matrix must not lose any rows/columns.
+    m = Matrix([[12, 8, 5], [1, 0, 0]])
+    hnf = Matrix([[1, 0], [0, 1]])
+    assert hermite_normal_form(m) == hnf
+
+    m = Matrix([[12, 1], [8, 0], [5, 0]])
+    hnf = Matrix([[1, 0], [0, 8], [0, 5]])
+    assert hermite_normal_form(m) == hnf
+
+    # Row-style HNF via flips and transposes, as in the issue.
+    m = Matrix([[5, 8, 12], [0, 0, 1]])
+    flipped = m[::-1, ::-1]
+    row_hnf = hermite_normal_form(flipped.T).T[::-1, ::-1]
+    assert row_hnf == Matrix([[5, 8, 0], [0, 0, 1]])
