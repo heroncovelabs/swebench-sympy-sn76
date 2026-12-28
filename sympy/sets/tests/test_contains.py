@@ -3,6 +3,8 @@ from sympy.core.numbers import oo
 from sympy.core.relational import Eq
 from sympy.core.singleton import S
 from sympy.core.symbol import Symbol
+from sympy.functions.elementary.piecewise import Piecewise
+from sympy.logic.boolalg import And
 from sympy.sets.contains import Contains
 from sympy.sets.sets import (FiniteSet, Interval)
 from sympy.testing.pytest import raises
@@ -41,10 +43,29 @@ def test_binary_symbols():
 def test_as_set():
     x = Symbol('x')
     y = Symbol('y')
-    # Contains is a BooleanFunction whose value depends on an arg's
-    # containment in a Set -- rewriting as a Set is not yet implemented
+    assert Contains(x, FiniteSet(y)).as_set() == FiniteSet(y)
+    assert Contains(x, S.Integers).as_set() == S.Integers
+    assert Contains(x, S.Reals).as_set() == S.Reals
+    assert Contains(x, Interval(0, 1)).as_set() == Interval(0, 1)
+    assert Contains(x, S.EmptySet, evaluate=False).as_set() == S.EmptySet
+    # the result is a Set, so it can be converted back to a relational
+    assert Contains(x, Interval(0, 1)).as_set().as_relational(x) == \
+        And(S.Zero <= x, x <= 1)
+    # combined with other conditions
+    assert And(Contains(x, S.Reals), x > 0).as_set() == Interval.open(0, oo)
+    # element is not a Symbol or appears in the set
     raises(NotImplementedError, lambda:
-           Contains(x, FiniteSet(y)).as_set())
+           Contains(x + 1, S.Integers).as_set())
+    raises(NotImplementedError, lambda:
+           Contains(x, FiniteSet(x, y), evaluate=False).as_set())
+
+
+def test_issue_14965():
+    x = Symbol('x')
+    p = Piecewise((6, Contains(x, S.Reals)), (7, True))
+    assert p.args == ((6, Contains(x, S.Reals)), (7, True))
+    assert p.subs(x, 1) == 6
+    assert p.subs(x, S.ImaginaryUnit) == 7
 
 def test_type_error():
     # Pass in a parameter not of type "set"

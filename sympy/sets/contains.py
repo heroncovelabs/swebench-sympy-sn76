@@ -45,4 +45,24 @@ class Contains(BooleanFunction):
             isinstance(i, (Eq, Ne))])
 
     def as_set(self):
-        raise NotImplementedError()
+        """
+        Rewrite ``Contains(x, s)`` as the set of values of ``x`` for
+        which it is true, i.e. ``s`` itself.
+
+        Examples
+        ========
+
+        >>> from sympy import Symbol, S, Contains, Interval
+        >>> x = Symbol('x')
+        >>> Contains(x, S.Reals).as_set()
+        Reals
+        >>> Contains(x, Interval(0, 1)).as_set()
+        Interval(0, 1)
+
+        """
+        x, s = self.args
+        if not x.is_Symbol or x in s.free_symbols:
+            raise NotImplementedError(
+                'as_set is only implemented for a Symbol not '
+                'appearing in the set')
+        return s
