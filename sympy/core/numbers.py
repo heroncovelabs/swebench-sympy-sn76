@@ -1625,6 +1625,11 @@ class Rational(Number):
             q = 1
             gcd = 1
 
+        # convert q before it is multiplied by p.q: a str q (e.g. '100')
+        # would otherwise be repeated rather than multiplied
+        if not isinstance(q, SYMPY_INTS):
+            q = Rational(q)
+
         if not isinstance(p, SYMPY_INTS):
             p = Rational(p)
             q *= p.q

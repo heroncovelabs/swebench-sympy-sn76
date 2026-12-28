@@ -370,6 +370,28 @@ def test_Rational_new():
     assert n.p == -2
 
 
+def test_issue_24543():
+    # string q must not be repeated when p is not an int
+    for p in ('1.5', 1.5, 2):
+        for q in ('1.5', 1.5, 2):
+            assert Rational(p, q).as_numer_denom() == Rational(
+                '%s/%s' % (p, q)).as_numer_denom()
+
+    assert Rational('0.5', '100') == Rational(1, 200)
+    assert Rational(0.5, '100') == Rational(1, 200)
+    assert Rational('0.5', 100) == Rational(1, 200)
+    assert Rational('1/2', '100') == Rational(1, 200)
+    assert Rational(S.Half, '100') == Rational(1, 200)
+    assert Rational('0.5', '1/100') == 50
+    assert Rational('0.5', '0.01') == 50
+    assert Rational('-0.5', '100') == Rational(-1, 200)
+    assert Rational('0.5', '-100') == Rational(-1, 200)
+    assert Rational('1', '100') == Rational(1, 100)
+    assert Rational(1, '100') == Rational(1, 100)
+    assert Rational('0.5', '0') is S.ComplexInfinity
+    raises(TypeError, lambda: Rational('0.5', 'x'))
+
+
 def test_Number_new():
     """"
     Test for Number constructor
