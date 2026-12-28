@@ -1341,6 +1341,32 @@ def test_issue_22739():
     assert abs(f.subs(point) - F(*point.values())) <= 1e-10
 
 
+def test_issue_23262():
+    # one-element tuples need a trailing comma in the generated code
+    f = lambdify([], (1,))
+    assert f() == (1,)
+    assert 'return (1,)\n' in inspect.getsource(f)
+
+    f = lambdify(x, (x,))
+    assert f(2) == (2,)
+    assert 'return (x,)\n' in inspect.getsource(f)
+
+    # empty and multi-element tuples are unchanged
+    assert lambdify([], ())() == ()
+    assert 'return ()\n' in inspect.getsource(lambdify([], ()))
+    assert lambdify([], (1, 2))() == (1, 2)
+    assert 'return (1, 2)\n' in inspect.getsource(lambdify([], (1, 2)))
+
+    # one-element lists do not get a trailing comma
+    assert lambdify([], [1])() == [1]
+    assert 'return [1]\n' in inspect.getsource(lambdify([], [1]))
+
+    # nested one-element tuples
+    f = lambdify(x, ((x,), [(x + 1,)]))
+    assert f(1) == ((1,), [(2,)])
+    assert 'return ((x,), [(x + 1,)])\n' in inspect.getsource(f)
+
+
 def test_issue_19764():
     if not numpy:
         skip("numpy not installed")
